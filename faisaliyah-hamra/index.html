@@ -51,7 +51,7 @@
   @media(max-width:480px){.filters{grid-template-columns:1fr 1fr}.filters label:last-child{grid-column:1/-1}.bar{margin-top:6px}header{padding-bottom:4px}.info summary{padding:8px 0}.ad img{height:150px}}
 </style>
 </head>
-<body><nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../all/">كل شقق جدة</a><a style="color:#214e77" href="../table/">جدول الأحياء</a></nav>
+<body>
 <header>
   <h1>شقق جدة بعائد تقديري 7٪ فأكثر</h1>
   <template id="method">نعرض فقط الشقق بعائد سنوي تقديري 7٪ أو أكثر. طريقة الحساب: الإيجار ÷ (سعر الشراء مع ضريبة 5٪)، قبل الصيانة والرسوم وفترات الشغور. المقارنة مع شقق في نفس الحي بعدد غرف مماثل ومن نفس الفئة (جديدة أو مستعملة).</template>
@@ -92,20 +92,20 @@ function pick() {
 function draw() {
   $("dist").querySelectorAll("button").forEach(x => x.className = x.dataset.d === dist ? "on" : "");
   const xs = pick(), sale = $("deal").value === "1", s = $("sort").value;
-  const key = { p: a => a.p, "-p": a => -a.p, pm: a => a.m ? a.p / a.m : 1e12, "-dt": a => -Date.parse(a.dt || 0) }[s];
+  const key = { p: a => a.p || Infinity, "-p": a => a.p ? -a.p : Infinity, pm: a => a.m && a.p ? a.p / a.m : 1e12, "-dt": a => -Date.parse(a.dt || 0) }[s];
   xs.sort((x, y) => key(x) - key(y));
-  const ps = xs.map(a => a.p);
+  const ps = xs.map(a => a.p).filter(p => p > 0);
   $("count").textContent = `عدد النتائج: ${xs.length}`;
   $("filterLabel").textContent = `تصفية وترتيب · ${sale ? "للبيع" : "للإيجار"} · ${$("beds").value === "2" ? "غرفتا نوم" : $("beds").value ? $("beds").selectedOptions[0].text + " غرف نوم" : "كل الغرف"}`;
-  $("stats").innerHTML = xs.length ? `<div class="stat">الأقل ربع <b>${fmt(q(ps, .25))}</b></div><div class="stat">الوسط <b>${fmt(med(ps))}</b></div><div class="stat">الأعلى ربع <b>${fmt(q(ps, .75))}</b></div><div class="stat">سعر المتر (الوسط) <b>${fmt(med(xs.filter(a => a.m).map(a => a.p / a.m)))}</b></div>` : "";
+  $("stats").innerHTML = xs.length ? `<div class="stat">المتوسط الحسابي <b>${fmt(ps.length ? ps.reduce((sum,v)=>sum+v,0)/ps.length : null)}</b></div><div class="stat">الربع الأدنى <b>${fmt(q(ps, .25))}</b></div><div class="stat">الوسيط <b>${fmt(med(ps))}</b></div><div class="stat">الربع الأعلى <b>${fmt(q(ps, .75))}</b></div><div class="stat">سعر المتر (الوسط) <b>${fmt(med(xs.filter(a => a.m && a.p).map(a => a.p / a.m)))}</b></div>` : "";
   $("grid").innerHTML = xs.slice(0, limit).map(a => {
     const st = sale ? ST[a.st] || ST.unknown : null;
     return `<a class="ad" href="${a.u}" target="_blank" rel="noopener">
       ${a.ph ? `<img loading="lazy" src="${a.ph}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'الصورة غير متاحة'}))">` : `<div class="noimg">الصورة غير متاحة</div>`}
       <div class="body">
-        <div class="price">${fmt(a.p)} <small>ريال${sale ? "" : " / سنة"}</small></div>
+        <div class="price">${a.p ? `${fmt(a.p)} <small>ريال${sale ? "" : " / سنة"}</small>` : "السعر غير مذكور"}</div>
         <div class="yield">${a.estimate ? `<strong>العائد السنوي التقديري: <bdi>${a.estimate[0].toFixed(1)}%</bdi></strong><br><small>${sale ? 'الإيجار السنوي' : 'سعر الشراء'}: الوسيط ${fmt(a.estimate[1])} ريال${a.estimate[3] ? ` · المتوسط ${fmt(a.estimate[3])} ريال` : ''}${a.estimate[4] ? `<br>المدى المعتاد (نصف الإعلانات بين): ${fmt(a.estimate[4])} و ${fmt(a.estimate[5])} ريال` : ''}<br>${a.estimate[2]} إعلانًا للمقارنة</small>` : 'العائد غير متاح: الإعلان غير قابل للمقارنة أو البيانات غير كافية.'}</div>
-        <div class="facts">${a.b ? a.b + " غرف نوم" : "غرف غير محددة"} · ${a.m ? a.m + " متر" : "المساحة غير واضحة"}${a.m ? " · " + fmt(a.p / a.m) + " للمتر" : ""} · ${a.a || ""}</div>
+        <div class="facts">${a.b ? a.b + " غرف نوم" : "غرف غير محددة"} · ${a.m ? a.m + " متر" : "المساحة غير واضحة"}${a.m && a.p ? " · " + fmt(a.p / a.m) + " للمتر" : ""}${a.a ? " · " + a.a : ""}</div>
         <div class="tags"><span class="tag ${a.k === "flat" ? "ok" : "bad"}">${KIND[a.k] || a.k}</span>${st ? `<span class="tag ${st[1]}">${st[0]}</span>` : ""}${a.f ? `<span class="tag bad">مفروشة</span>` : ""}${a.pv ? `<span class="tag ${PV[a.pv][1]}" title="${a.pn.replace(/"/g, "")}">${PV[a.pv][0]}</span>` : ""}${a.lx ? `<span class="tag warn">سعر المتر بعيد جدًا عن الحي (كمباوند فاخر أو سعر غريب)</span>` : ""}${a.n > 1 ? `<span class="tag">${a.n} وحدات بنفس السعر</span>` : ""}</div>
         <div class="txt">${a.t.replace(/</g, "&lt;")}…</div>
         <div class="open">افتح الإعلان في عقار ←</div>
