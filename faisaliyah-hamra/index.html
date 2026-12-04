@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعلانات الشقق في جدة (2 حي)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f3f5f8; color: #16202e; }
+  header { background: #0f1b2d; color: #fff; padding: 16px 16px 12px; position: sticky; top: 0; z-index: 5; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #b8c4d6; line-height: 1.5; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  select, button { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1px solid #33496b; background: #172a45; color: #fff; }
+  .chips button.on { background: #f5c542; color: #0f1b2d; border-color: #f5c542; font-weight: 700; }
+  .count { font-size: 13px; color: #b8c4d6; margin-top: 8px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 12px 0; }
+  .stat { background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; box-shadow: 0 1px 2px #0001; }
+  .stat b { font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; padding: 12px; }
+  .ad { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px #0002; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .ad img { width: 100%; height: 170px; object-fit: cover; background: #dde3ea; display: block; }
+  .noimg { height: 60px; background: #dde3ea; }
+  .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .price { font-size: 20px; font-weight: 800; }
+  .price small { font-size: 13px; font-weight: 400; color: #5b6b80; }
+  .facts { font-size: 13.5px; color: #33465e; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 20px; background: #eef2f7; color: #33465e; }
+  .tag.ok { background: #dff5e7; color: #1c6b3a; }
+  .tag.bad { background: #fde5e5; color: #9b2c2c; }
+  .tag.warn { background: #fff3d6; color: #8a5a00; }
+  .txt { font-size: 12.5px; color: #5b6b80; line-height: 1.5; }
+  .open { margin-top: auto; font-size: 13px; color: #2f6fed; font-weight: 600; }
+  .more { display: block; margin: 8px auto 24px; padding: 10px 24px; background: #0f1b2d; }
+  .note { font-size: 12px; color: #5b6b80; padding: 0 14px 20px; line-height: 1.6; }
+  header {position:static; padding:14px clamp(12px,3vw,32px);}
+  h1 {line-height:1.4; margin:0; font-size:clamp(19px,4vw,26px)}
+  .chips {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:36rem}
+  button, select, summary {min-height:44px; cursor:pointer}
+  summary {padding:10px 0; line-height:24px}
+  .filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:38rem}
+  label {display:grid;gap:4px;font-size:13px;color:#d0dae7}
+  select {width:100%;min-width:0;font-size:16px;padding-inline:3px}
+  .info {margin:0 12px;color:#42526a;font-size:14px} .info p {margin:0;line-height:1.6}
+  .stats {padding:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:42rem}
+  .grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));padding-top:2px}
+  .price,.yield {line-height:1.5}.yield strong {color:#146245}.body{padding:12px 14px;overflow-wrap:anywhere}
+  .noimg {display:grid;place-items:center;color:#495971;font-size:14px}.txt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.6}
+  @media(max-width:480px){.filters{grid-template-columns:1fr 1fr}.filters label:last-child{grid-column:1/-1}.bar{margin-top:6px}header{padding-bottom:4px}.info summary{padding:8px 0}.ad img{height:150px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>شقق جدة بعائد تقديري 7٪ فأكثر</h1>
+  <template id="method">نعرض فقط الشقق بعائد سنوي تقديري 7٪ أو أكثر. طريقة الحساب: الإيجار ÷ (سعر الشراء مع ضريبة 5٪)، قبل الصيانة والرسوم وفترات الشغور. المقارنة مع شقق في نفس الحي بعدد غرف مماثل ومن نفس الفئة (جديدة أو مستعملة).</template>
+  <div class="bar chips" id="dist"></div>
+  <details><summary id="filterLabel">تصفية وترتيب</summary><div class="bar filters">
+    <label>نوع الإعلان<select id="deal"><option value="1">للبيع</option><option value="0">للإيجار</option></select></label>
+    <label>غرف النوم<select id="beds"><option value="">كل الغرف</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option value="5">5+</option></select></label>
+
+    <label>ترتيب حسب<select id="sort"><option value="p">السعر من الأقل</option><option value="-p">السعر من الأعلى</option><option value="pm">سعر المتر من الأقل</option><option value="-dt">الأحدث</option></select></label>
+  </div></details>
+</header>
+<details class="info"><summary><span id="count"></span> · الأسعار وطريقة الحساب</summary><p id="explanation"></p><div class="stats" id="stats"></div></details>
+<div class="grid" id="grid"></div>
+<button class="more" id="more">عرض المزيد</button>
+<div class="note">الأسعار معروضة من المعلنين وليست أسعار صفقات. إيجارات مكتوبة شهريًا حُوّلت إلى سنوي. التصنيف بالذكاء الاصطناعي (Claude Sonnet) من نص الإعلان وقد يخطئ أحيانًا. تاريخ البيانات: نوفمبر 2026.</div>
+
+<script>
+const ADS = [{"id":"6959692","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-نوفل-بن-خويلد-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6959692","d":"الفيصلية","s":0,"p":70000,"m":200,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/009988267_1794398928901.jpg","t":"شقة فاخرة جديدة للأيجار في حي الفيصلية خلف الصيرفي مول الشقة امامية  مدخلين مطلة من جهتي الشرق والغرب مكونة من 5 غرف وصالة و 4 دورات مياه  3 غرف نوم منها غرفتين","dt":"2026-11-11","n":1,"pv":"","pn":"","lx":0,"estimate":[13.9,480002.0,11,485001,475000,482502]},{"id":"6866622","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-مهدي-ابو-القاسم-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6866622","d":"الفيصلية","s":1,"p":400000,"m":96,"b":3,"a":"5 سنوات","k":"flat","st":"ready","f":1,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/011352265_1788972771553.jpg","t":"شقة تمليك للبيع في حي الفيصلية – جدة  فرصة مميزة لامتلاك شقة مؤثثة بالكامل في موقع مميز بحي الفيصلية، أحد الأحياء الحيوية والمطلوبة في مدينة جدة.  تتكون الشقة م","dt":"2026-11-07","n":1,"pv":"finished","pn":"Finished bathroom, furnished bedroom, decorated entrance and building exterior.","lx":0,"estimate":[8.1,34000.0,11,31364,27500,35000]},{"id":"6917830","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-إبن-وهيب-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6917830","d":"الفيصلية","s":0,"p":50000,"m":158,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/003699367_1791867938230.jpg","t":"شقة للايجار بالفيصلية بجدة نافذة لطريق المدينة وشارع صاري جديدة اول ساكن   عبارة عن ٤ غرف وصالة ومطبخ و٣ دورات مياه  وغرفة غسيل وخادمة  مدخلين للشقة وموقف خاص م","dt":"2026-10-13","n":1,"pv":"","pn":"","lx":0,"estimate":[8.2,580001.0,5,580001,580000,580002]},{"id":"6875285","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-إبن-حمزه-حي-الفيصلية-جدة-جدة-6875285","d":"الفيصلية","s":0,"p":70000,"m":202,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/029251336_1789456329519.jpg","t":"شقة فاخرة في جدة للايجار   الموقع : حي الفيصلية قريب من ممشى التحلية الخلفي  ١٠ دقائق مشيًا الى الصيرفي مول قريب من شارع صاري و طريق المدينة.  تفاصيل الشقة :  ا","dt":"2026-09-15","n":1,"pv":"","pn":"","lx":0,"estimate":[11.5,580001.0,5,580001,580000,580002]},{"id":"6920390","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الحمراء/شارع-المغفرة-حي-الحمراء-مدينة-جدة-منطقة-مكة-المكرمة-6920390","d":"الحمراء","s":1,"p":629000,"m":109,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/039315920_1776267156160.jpg","t":"🛑!! تعلن *شركة جوار الأولى* عن جاهزية مشروعها السكني المميز *جوار الحمراء* يقع المشروع في حي الحمراء بجدة   *♦️إفراغ فوري♦️* يقبل كاش وبنك غير مدعوم  يأتي مشروع","dt":"2026-11-12","n":2,"pv":"finished","pn":"Real building facade, finished empty rooms and fitted bathroom.","lx":0,"estimate":[7.4,49000.0,8,53250,48000,53750]},{"id":"6980202","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-يزيد-بن-معاويه-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6980202","d":"الفيصلية","s":1,"p":580004,"m":135,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/046037312_1795648743492.jpg","t":"اربع غرف اماميه جاهز افراغ فوري بنك و كاش   مساحه ١٣٥م بسعر ٥٨٠ الف فقط  مصعدين للعمارة نظام ٤شقق في الدور  موقف خاص خزانات مستقلة  عدادات مستقله  الضمانات تصل ","dt":"2026-11-25","n":1,"pv":"finished","pn":"Photographs of building exterior, finished lobby and corridor, and parking ramp.","lx":0,"estimate":[7.9,48000.0,7,51571,46500,55000]},{"id":"6980195","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-يزيد-بن-معاويه-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6980195","d":"الفيصلية","s":1,"p":580001,"m":135,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/046037317_1795648385759.jpg","t":"اربع غرف اماميه جاهز افراغ فوري بنك و كاش   مساحه ١٣٥م بسعر ٥٨٠ الف فقط  مصعدين للعمارة نظام ٤شقق في الدور  موقف خاص خزانات مستقلة  عدادات مستقله  الضمانات تصل ","dt":"2026-11-25","n":1,"pv":"finished","pn":"Real building exterior, parking access, finished elevator lobby, and corridor.","lx":0,"estimate":[7.9,48000.0,7,51571,46500,55000]},{"id":"6980198","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-يزيد-بن-معاويه-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6980198","d":"الفيصلية","s":1,"p":580002,"m":135,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/046037319_1795648563313.jpg","t":"اربع غرف اماميه جاهز افراغ فوري بنك و كاش   مساحه ١٣٥م بسعر ٥٨٠ الف فقط  مصعدين للعمارة نظام ٤شقق في الدور  موقف خاص خزانات مستقلة  عدادات مستقله  الضمانات تصل ","dt":"2026-11-25","n":1,"pv":"finished","pn":"Real building exterior, tiled stairs and finished corridors.","lx":0,"estimate":[7.9,48000.0,7,51571,46500,55000]},{"id":"6980192","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-يزيد-بن-معاويه-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6980192","d":"الفيصلية","s":1,"p":580000,"m":135,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/046037318_1795648276442.jpg","t":"اربع غرف اماميه جاهز افراغ فوري بنك و كاش   مساحه ١٣٥م بسعر ٥٨٠ الف فقط  مصعدين للعمارة نظام ٤شقق في الدور  موقف خاص خزانات مستقلة  عدادات مستقله  الضمانات تصل ","dt":"2026-11-25","n":1,"pv":"finished","pn":"Real building exterior, furnished seating area, tiled corridor, and parking entrance.","lx":0,"estimate":[7.9,48000.0,7,51571,46500,55000]},{"id":"6691489","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الحمراء/شارع-المغفرة-حي-الحمراء-مدينة-جدة-منطقة-مكة-المكرمة-6691489","d":"الحمراء","s":1,"p":649000,"m":109,"b":2,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/040557315_1778478620227.jpg","t":"جاهز افراغ فوري✅️💯🏛🏡  السلام عليكم ورحمة الله وبركاته   للذوّاقين وعشّاق الفخامة الراقية ✨ عقار مميز في حي الحمراء بجدة، بتصميم أندلسي يعكس أناقة التفاصيل وجودة","dt":"2026-11-01","n":1,"pv":"finished","pn":"Rendered facade and amenities alongside a real finished empty room.","lx":0,"estimate":[9.5,65000.0,7,64714,65000,65000]},{"id":"6869759","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-محمد-بن-ماجه-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6869759","d":"الفيصلية","s":0,"p":42000,"m":122,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/053292411_1789305090264.jpg","t":"شقة من 3غرفة واسعة + صالة + مطبخ + 2دورة مياه بتشطيب مودرن. إطلالة بانوراما  * الحالة: شقة جديدة تماماً (أول ساكن). * الميزة التنافسية: شقة ذكية (Smart Home) با","dt":"2026-11-21","n":1,"pv":"","pn":"","lx":0,"estimate":[8.3,480002.0,11,485001,475000,482502]},{"id":"6957029","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-البطحاء-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6957029","d":"الفيصلية","s":0,"p":58000,"m":164,"b":5,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/051193980_1794242563497.jpg","t":"شقة جديدة للإيجار – حي بطحاء، الفيصلية (ديار ورد)  الدور الثاني – لم تُسكن من قبل.  المواصفات:\\ 5 غرف، صالة، مطبخ، 3 دورات مياه، غرفة خادمة، غرفة سائق، وموقف سي","dt":"2026-11-09","n":1,"pv":"","pn":"","lx":0,"estimate":[8.0,690000.0,5,734000,640000,850000]},{"id":"6971289","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-البطحاء-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6971289","d":"الفيصلية","s":0,"p":48000,"m":133,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/003522706_1795092989322.jpg","t":"للايجار  شقه فاخره  جديده سوبر لوكس  4 غرف وصاله وغرفه غسيل  موقف خاص  خزان مستقل   المطلوب 48 الف   للتواصل جوال   ((الرقم يظهر عند الضغط على اتصال))","dt":"2026-11-19","n":1,"pv":"","pn":"","lx":0,"estimate":[7.9,580001.0,5,580001,580000,580002]},{"id":"6972390","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-ميمونة-بنت-سعد-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6972390","d":"الفيصلية","s":0,"p":38000,"m":99,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/054649093_1795178927756.jpg","t":"شقة جديدة بالفيصلية  مكونة من 3 غرف نوم وعدد 2 دورة مياه وصالة","dt":"2026-11-20","n":1,"pv":"","pn":"","lx":0,"estimate":[7.5,480002.0,11,485001,475000,482502]},{"id":"6964943","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-البطحاء-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6964943","d":"الفيصلية","s":0,"p":48000,"m":133,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/028069010_1794751832409.jpg","t":"للايجار  شقه  4غرف   بحي الفصليه قريب طريق المدينه     للتواصل جوال ((الرقم يظهر عند الضغط على اتصال))","dt":"2026-11-15","n":1,"pv":"","pn":"","lx":0,"estimate":[7.9,580001.0,5,580001,580000,580002]},{"id":"6642261","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الحمراء/شارع-الاسلام-حي-الحمراء-مدينة-جدة-منطقة-مكة-المكرمة-6642261","d":"الحمراء","s":1,"p":659000,"m":105,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/023176549_1775396463030.jpg","t":"✨ شقتك الفاخرة تنتظرك! 🏢 تصميم عصري ومرافق متكاملة 🌆 إطلالة مميزة على المدينة 🔑 جاهزة للسكن أو الاستثمار الشقة عبارة عن ٣ غرف ب مساحة ١٠٥م دخول ذكي مكنسة مركزية","dt":"2026-11-23","n":1,"pv":"finished","pn":"Rendered facade alongside real finished staircase and fitted bathroom.","lx":0,"estimate":[7.1,49000.0,8,53250,48000,53750]},{"id":"6753535","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الفيصلية/شارع-اليافعي-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6753535","d":"الفيصلية","s":1,"p":580000,"m":132,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/038303356_1782808069801.jpg","t":"� للبيع شقة مميزة في حي الفيصلية – بالقرب من عزيز مول  ✨ فرصة رائعة لامتلاك شقة واسعة بتشطيبات أنيقة، في موقع حيوي قريب من جميع الخدمات، ومناسبة للسكن العائلي أ","dt":"2026-11-26","n":1,"pv":"finished","pn":"Real finished rooms and bathroom with installed toilet, vanity, and mirror.","lx":0,"estimate":[7.9,48000.0,7,51571,46500,55000]},{"id":"6868960","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-الهدا-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6868960","d":"الفيصلية","s":0,"p":60000,"m":121,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/048226618_1789121638899.jpg","t":"� شقة مميزة في حي الروضة – جدة  📍 موقع مميز في حي الروضة 🛏️ 4 غرف 🚿 3 دورات مياه  ✨ مميزات الموقع: • قريبة من الخدمات اليومية • قريبة من المساجد • قريبة من المط","dt":"2026-09-11","n":1,"pv":"","pn":"","lx":0,"estimate":[9.9,580001.0,5,580001,580000,580002]},{"id":"6968378","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-عبدالرحمن-احمد-حي-الفيصلية-مدينة-جدة-منطقة-مكة-المكرمة-6968378","d":"الفيصلية","s":0,"p":45000,"m":82,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":null,"t":"🏠 شقة للإيجار  📍 رقم الشقة: 44 🏢 الدور: الخامس  مواصفات الشقة:  * 3 غرف * مطبخ * 2 دورة مياه  للتواصل والاستفسار عن التفاصيل، يرجى التواصل. 🌷","dt":"2026-11-17","n":1,"pv":"","pn":"","lx":0,"estimate":[8.9,480002.0,11,485001,475000,482502]},{"id":"6981973","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/شمال-جدة/حي-الفيصلية/شارع-يوسف-الريحاني-حي-الفيصلية-جدة-جدة-6981973","d":"الفيصلية","s":0,"p":45000,"m":129,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":null,"t":"شقة جديدة في الدور الاول مكونة من 4 غرف و 3 حمامات و غرفة عاملة مع حمامها و مطبخ و متوفر موقف سيارة و مصعد في العمارة تمتاز بقربها من عزيز مول و من جامعه جدة في","dt":"2026-11-27","n":1,"pv":"","pn":"","lx":0,"estimate":[7.4,580001.0,5,580001,580000,580002]},{"id":"6748215","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الحمراء/شارع-المغفرة-حي-الحمراء-مدينة-جدة-منطقة-مكة-المكرمة-6748215","d":"الحمراء","s":1,"p":659000,"m":108,"b":3,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":null,"t":"🛑!! مشروعنا السكني المميز   يقع المشروع في حي الحمراء بجدة   *♦️إفراغ فوري♦️* يقبل كاش وبنك مدعوم  يأتي مشروع الحمراء بتصميم اندلسي معاصر يعكس أناقة التفاصيل وج","dt":"2026-11-06","n":1,"pv":"","pn":"no own photos","lx":0,"estimate":[7.1,49000.0,8,53250,48000,53750]},{"id":"6973341","u":"https://sa.aqar.fm/شقق-للبيع/جدة/شمال-جدة/حي-الحمراء/شارع-الشعراء-حي-الحمراء-مدينة-جدة-منطقة-مكة-المكرمة-6973341","d":"الحمراء","s":1,"p":675000,"m":110,"b":2,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":null,"t":"شقة للبيع في الحمراء تتكون من غرفتين نوم وصالة ومجلس  ومطبخ مدخلين للشقة مساحة 110.37 ويوجد موقف خاص خزان مياة مستقلة ووعداد كهرباء مستقل  افراغ فوري  المطلوب 6","dt":"2026-11-21","n":1,"pv":"","pn":"no own photos","lx":0,"estimate":[9.2,65000.0,7,64714,65000,65000]}], DISTS = ["الفيصلية", "الحمراء"];
+const $ = id => document.getElementById(id);
+$("explanation").textContent = $("method").content.textContent;
+let dist = DISTS[0], limit = 60;
+$("dist").innerHTML = DISTS.map(d => `<button data-d="${d}">${d}</button>`).join("");
+$("dist").querySelectorAll("button").forEach(b => b.onclick = () => { dist = b.dataset.d; limit = 60; draw(); });
+
+const KIND = {flat: "شقة عادية", villa: "شقة داخل فيلا", annex: "ملحق / روف", duplex: "دوبلكس", studio: "استوديو", multi: "عدة وحدات / الأسعار تبدأ من", other: "أخرى", "?": "لم يُفحص"};
+const ST = {ready: ["جاهزة", "ok"], offplan: ["على الخارطة", "bad"], unknown: ["غير واضح إن كانت جاهزة", "warn"]};
+const PV = {finished: ["الصور: شقة مبنية ومشطبة", "ok"], exterior: ["الصور: واجهة فقط", "warn"], render: ["الصور: تصاميم 3D فقط", "bad"],
+            construction: ["الصور: تحت الإنشاء", "bad"], odd: ["الصور لا تطابق الإعلان", "bad"]};
+const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en");
+const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const q = (a, p) => { if (a.length < 4) return null; const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+
+function pick() {
+  const deal = +$("deal").value, b = $("beds").value;
+  return ADS.filter(a => a.d === dist && a.s === deal &&
+    (!b || (b === "5" ? a.b >= 5 : a.b === +b)));
+}
+function draw() {
+  $("dist").querySelectorAll("button").forEach(x => x.className = x.dataset.d === dist ? "on" : "");
+  const xs = pick(), sale = $("deal").value === "1", s = $("sort").value;
+  const key = { p: a => a.p, "-p": a => -a.p, pm: a => a.m ? a.p / a.m : 1e12, "-dt": a => -Date.parse(a.dt || 0) }[s];
+  xs.sort((x, y) => key(x) - key(y));
+  const ps = xs.map(a => a.p);
+  $("count").textContent = `عدد النتائج: ${xs.length}`;
+  $("filterLabel").textContent = `تصفية وترتيب · ${sale ? "للبيع" : "للإيجار"} · ${$("beds").value === "2" ? "غرفتا نوم" : $("beds").value ? $("beds").selectedOptions[0].text + " غرف نوم" : "كل الغرف"}`;
+  $("stats").innerHTML = xs.length ? `<div class="stat">الأقل ربع <b>${fmt(q(ps, .25))}</b></div><div class="stat">الوسط <b>${fmt(med(ps))}</b></div><div class="stat">الأعلى ربع <b>${fmt(q(ps, .75))}</b></div><div class="stat">سعر المتر (الوسط) <b>${fmt(med(xs.filter(a => a.m).map(a => a.p / a.m)))}</b></div>` : "";
+  $("grid").innerHTML = xs.slice(0, limit).map(a => {
+    const st = sale ? ST[a.st] || ST.unknown : null;
+    return `<a class="ad" href="${a.u}" target="_blank" rel="noopener">
+      ${a.ph ? `<img loading="lazy" src="${a.ph}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'الصورة غير متاحة'}))">` : `<div class="noimg">الصورة غير متاحة</div>`}
+      <div class="body">
+        <div class="price">${fmt(a.p)} <small>ريال${sale ? "" : " / سنة"}</small></div>
+        <div class="yield">${a.estimate ? `<strong>العائد السنوي التقديري: <bdi>${a.estimate[0].toFixed(1)}%</bdi></strong><br><small>${sale ? 'الإيجار السنوي' : 'سعر الشراء'}: الوسيط ${fmt(a.estimate[1])} ريال${a.estimate[3] ? ` · المتوسط ${fmt(a.estimate[3])} ريال` : ''}${a.estimate[4] ? `<br>المدى المعتاد (نصف الإعلانات بين): ${fmt(a.estimate[4])} و ${fmt(a.estimate[5])} ريال` : ''}<br>${a.estimate[2]} إعلانًا للمقارنة</small>` : 'العائد غير متاح: الإعلان غير قابل للمقارنة أو البيانات غير كافية.'}</div>
+        <div class="facts">${a.b ? a.b + " غرف نوم" : "غرف غير محددة"} · ${a.m ? a.m + " متر" : "المساحة غير واضحة"}${a.m ? " · " + fmt(a.p / a.m) + " للمتر" : ""} · ${a.a || ""}</div>
+        <div class="tags"><span class="tag ${a.k === "flat" ? "ok" : "bad"}">${KIND[a.k] || a.k}</span>${st ? `<span class="tag ${st[1]}">${st[0]}</span>` : ""}${a.f ? `<span class="tag bad">مفروشة</span>` : ""}${a.pv ? `<span class="tag ${PV[a.pv][1]}" title="${a.pn.replace(/"/g, "")}">${PV[a.pv][0]}</span>` : ""}${a.lx ? `<span class="tag warn">سعر المتر بعيد جدًا عن الحي (كمباوند فاخر أو سعر غريب)</span>` : ""}${a.n > 1 ? `<span class="tag">${a.n} وحدات بنفس السعر</span>` : ""}</div>
+        <div class="txt">${a.t.replace(/</g, "&lt;")}…</div>
+        <div class="open">افتح الإعلان في عقار ←</div>
+      </div></a>`;
+  }).join("") || `<p>لا توجد إعلانات تطابق هذه الخيارات. جرّب عدد غرف آخر أو حيًا آخر.</p>`;
+  $("more").style.display = xs.length > limit ? "" : "none";
+}
+$("more").onclick = () => { limit += 60; draw(); };
+["deal", "beds", "sort"].forEach(id => $(id).onchange = () => { limit = 60; draw(); });
+draw();
+</script>
+</body>
+</html>
