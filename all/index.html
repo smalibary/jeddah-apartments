@@ -2,7 +2,7 @@
 <html dir="rtl" lang="ar">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كل شقق جدة</title>
+<title>شقق جدة حسب الحي</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;color:#162535;background:#f3f6fa;font:16px/1.6 system-ui}
@@ -41,9 +41,9 @@
   .res b{font-size:16px}
 </style>
 <body>
-<nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../yield/">عائد كل جدة</a><a style="color:#214e77" href="../all/">كل شقق جدة</a><a style="color:#214e77" href="../table/">جدول الأحياء</a><form action="../all/" method="get" style="display:flex;gap:6px;flex:1 1 18rem;max-width:30rem;margin:0"><input name="ad" required placeholder="الصق رابط إعلان من عقار" aria-label="رابط إعلان من عقار" style="flex:1;min-width:0;font:15px system-ui;padding:8px;border:1px solid #b9c6d6;border-radius:8px"><button style="font:600 14px system-ui;padding:8px 12px;border-radius:8px;border:0;background:#214e77;color:#fff;min-height:auto">افحص</button></form></nav>
+<nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../jeddah/">كل شقق جدة</a><a style="color:#214e77" href="../yield/">عائد كل جدة</a><a style="color:#214e77" href="../all/">حسب الحي</a><a style="color:#214e77" href="../table/">جدول الأحياء</a><form action="../all/" method="get" style="display:flex;gap:6px;flex:1 1 18rem;max-width:30rem;margin:0"><input name="ad" required placeholder="الصق رابط إعلان من عقار" aria-label="رابط إعلان من عقار" style="flex:1;min-width:0;font:15px system-ui;padding:8px;border:1px solid #b9c6d6;border-radius:8px"><button style="font:600 14px system-ui;padding:8px 12px;border-radius:8px;border:0;background:#214e77;color:#fff;min-height:auto">افحص</button></form></nav>
 <main>
-  <h1>كل شقق جدة</h1>
+  <h1>شقق جدة حسب الحي</h1>
 
   <section class="box" id="found" hidden></section>
 
@@ -75,6 +75,7 @@ q.oninput = () => { let n = 0; for (const li of document.querySelectorAll("li"))
 
 // --- check by hand ---
 $("cd").innerHTML += TDISTS.map(d => `<option>${d}</option>`).join("");
+// Shared by the site pages: a select-style box that opens a list, with a search field on top for long lists.
 const norm = s => s.replace(/^\s*حي\s+/, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
 // Turn a <select> into a box that opens a list, with a search field at the top when the list is long.
 // The <select> stays (hidden) and keeps the value, so the rest of the page reads it as before.
@@ -90,7 +91,7 @@ function dropdown(sel) {
     const f = search ? norm(search.value) : "";
     const opts = [...sel.options].filter(o => o.value && (!f || norm(o.text).includes(f)));
     list.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-v="${o.value}" class="${o.value === sel.value ? "sel" : ""}${i ? "" : " act"}">${o.text}</button>`).join("")
-      || `<div class="none">لا يوجد حي بهذا الاسم</div>`;
+      || `<div class="none">لا توجد نتيجة بهذا الاسم</div>`;
   };
   const close = () => { pane.hidden = true; };
   const choose = v => { sel.value = v; show(); close(); sel.dispatchEvent(new Event("change")); btn.focus(); };
@@ -111,6 +112,7 @@ function dropdown(sel) {
   sel.addEventListener("change", show); show();
   return wrap;
 }
+
 document.querySelectorAll(".form select").forEach(dropdown);
 function check() {
   const d = $("cd").value, sale = $("cs").value === "1", b = $("cb").value, age = $("ca").value;

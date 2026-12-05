@@ -57,19 +57,36 @@
   #pin {padding:12px 12px 0;max-width:40rem}
   #pin .lbl {font-weight:700;color:#0f1b2d;margin:0 2px 6px;font-size:15px}
   #pin .ad {outline:3px solid #f5c542}
+  [hidden] {display:none !important}
+  .picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:38rem}
+  .dd {position:relative}
+  .dd>button {width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:start;min-height:44px;font-size:16px}
+  .dd>button::after {content:"";width:7px;height:7px;border:solid #b8c4d6;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);flex:none}
+  .dd .pane {position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:20;background:#fff;color:#16202e;border-radius:10px;box-shadow:0 8px 24px #0004;padding:6px;min-width:13rem}
+  .dd .pane input {width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #b9c6d6;border-radius:8px;margin-bottom:6px}
+  .dd .opts {max-height:18rem;overflow:auto}
+  .dd .opts button {display:block;width:100%;text-align:start;background:none;color:#16202e;border:0;border-radius:6px;min-height:40px}
+  .dd .opts button:hover,.dd .opts button.act {background:#eef3f9}
+  .dd .opts button.sel {font-weight:700;color:#214e77}
+  .dd .none {padding:8px;color:#7b8a9c;font-size:14px}
+  .loading {padding:24px;text-align:center;color:#42526a}
   @media(max-width:480px){.filters{grid-template-columns:1fr 1fr}.filters label:last-child{grid-column:1/-1}.bar{margin-top:6px}header{padding-bottom:4px}.info summary{padding:8px 0}.ad img{height:150px}}
 </style>
 </head>
-<body><nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../yield/">عائد كل جدة</a><a style="color:#214e77" href="../all/">كل شقق جدة</a><a style="color:#214e77" href="../table/">جدول الأحياء</a><form action="../all/" method="get" style="display:flex;gap:6px;flex:1 1 18rem;max-width:30rem;margin:0"><input name="ad" required placeholder="الصق رابط إعلان من عقار" aria-label="رابط إعلان من عقار" style="flex:1;min-width:0;font:15px system-ui;padding:8px;border:1px solid #b9c6d6;border-radius:8px"><button style="font:600 14px system-ui;padding:8px 12px;border-radius:8px;border:0;background:#214e77;color:#fff;min-height:auto">افحص</button></form></nav>
+<body><nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../jeddah/">كل شقق جدة</a><a style="color:#214e77" href="../yield/">عائد كل جدة</a><a style="color:#214e77" href="../all/">حسب الحي</a><a style="color:#214e77" href="../table/">جدول الأحياء</a><form action="../all/" method="get" style="display:flex;gap:6px;flex:1 1 18rem;max-width:30rem;margin:0"><input name="ad" required placeholder="الصق رابط إعلان من عقار" aria-label="رابط إعلان من عقار" style="flex:1;min-width:0;font:15px system-ui;padding:8px;border:1px solid #b9c6d6;border-radius:8px"><button style="font:600 14px system-ui;padding:8px 12px;border-radius:8px;border:0;background:#214e77;color:#fff;min-height:auto">افحص</button></form></nav>
 <header>
   <h1>شقق المتنزهات</h1>
   <template id="method">كل الإعلانات المحفوظة بعد دمج التكرار، بما فيها الإعلانات غير المفحوصة. إحصاءات القائمة تصف الأسعار الظاهرة وليست تقييمًا للسوق. راجع جدول الأحياء للأرقام المنقّحة. طريقة الحساب: الإيجار ÷ (سعر الشراء مع ضريبة 5٪)، قبل الصيانة والرسوم وفترات الشغور. المقارنة مع شقق في نفس الحي بعدد غرف مماثل ومن نفس الفئة (جديدة أو مستعملة).</template>
   <div class="bar chips" style="display:none" id="dist"></div>
+  <div class="bar picks" id="many" hidden>
+    <label>الحي<select id="dsel"><option value="">كل الأحياء</option></select></label>
+    <label>العائد<select id="yf"><option value="">كل الشقق</option><option value="7">عائد 7٪ فأكثر فقط</option></select></label>
+  </div>
   <details><summary id="filterLabel">تصفية وترتيب</summary><div class="bar filters">
     <label>نوع الإعلان<select id="deal"><option value="1" selected>للبيع</option><option value="0" >للإيجار</option></select></label>
     <label>غرف النوم<select id="beds"><option value="">كل الغرف</option><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5+</option></select></label>
 
-    <label>ترتيب حسب<select id="sort"><option value="p">السعر من الأقل</option><option value="-p">السعر من الأعلى</option><option value="pm">سعر المتر من الأقل</option><option value="-dt">الأحدث</option></select></label>
+    <label>ترتيب حسب<select id="sort"><option value="p">السعر من الأقل</option><option value="-p">السعر من الأعلى</option><option value="pm">سعر المتر من الأقل</option><option value="-dt">الأحدث</option><option value="-y">العائد من الأعلى</option></select></label>
   </div></details>
 </header>
 <details class="info"><summary><span id="count"></span> · الأسعار وطريقة الحساب</summary><p id="explanation"></p><div class="stats" id="stats"></div></details>
@@ -79,10 +96,19 @@
 <div class="note">الأسعار معروضة من المعلنين وليست أسعار صفقات. إيجارات مكتوبة شهريًا حُوّلت إلى سنوي. التصنيف بالذكاء الاصطناعي (Claude Sonnet أو Haiku) من نص الإعلان وقد يخطئ أحيانًا. تاريخ البيانات: نوفمبر 2026.</div>
 
 <script>
-const ADS = [{"id":"6949701","u":"https://sa.aqar.fm/شقق-للبيع/جدة/جنوب-جدة/حي-المتنزهات/شارع-محمد-بن-أبي-القاسم-الشهرستا-حي-المنتزهات-مدينة-جدة-منطقة-مكة-المكرمة-6949701","d":"المتنزهات","s":1,"p":450000,"m":null,"b":4,"a":"جديد","k":"flat","st":"unknown","f":0,"g":0,"ph":"https://images.aqar.fm/webp/750x0/props/043865604_1793788577517.jpg","t":"شقة للتمليك 4 غرف في حي المنتزهات بجدة 📍 🏠  🌟 تفاصيل الوحدة -\t4 غرف -\tصالة -\tمطبخ -\t3 دورات مياه -\tموقف خاص -\tغرفة عاملة -\tمدخلين   🌟 مميزات المشروع -\tكاميرات م","dt":"2026-11-04","n":1,"pv":"","pn":"","lx":0,"c":[580000,520000,687500,242,2,4231,"new"]},{"id":"6816262","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/جنوب-جدة/حي-المتنزهات/شارع-الحسين-خالويه-حي-المنتزهات-مدينة-جدة-منطقة-مكة-المكرمة-6816262","d":"المتنزهات","s":0,"p":24000,"m":null,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/054396913_1786717415214.jpg","t":"شقه ٤ غرف للايجار السنابل","dt":"2026-11-06","n":1,"pv":"","pn":"","lx":0,"c":[40000,34000,53000,179,2,302,"new"]}], DISTS = ["المتنزهات"];
+let ADS = [{"id":"6949701","u":"https://sa.aqar.fm/شقق-للبيع/جدة/جنوب-جدة/حي-المتنزهات/شارع-محمد-بن-أبي-القاسم-الشهرستا-حي-المنتزهات-مدينة-جدة-منطقة-مكة-المكرمة-6949701","d":"المتنزهات","s":1,"p":450000,"m":null,"b":4,"a":"جديد","k":"flat","st":"unknown","f":0,"g":0,"ph":"https://images.aqar.fm/webp/750x0/props/043865604_1793788577517.jpg","t":"شقة للتمليك 4 غرف في حي المنتزهات بجدة 📍 🏠  🌟 تفاصيل الوحدة -\t4 غرف -\tصالة -\tمطبخ -\t3 دورات مياه -\tموقف خاص -\tغرفة عاملة -\tمدخلين   🌟 مميزات المشروع -\tكاميرات م","dt":"2026-11-04","n":1,"pv":"","pn":"","lx":0,"c":[580000,520000,687500,242,2,4231,"new"]},{"id":"6816262","u":"https://sa.aqar.fm/شقق-للإيجار/جدة/جنوب-جدة/حي-المتنزهات/شارع-الحسين-خالويه-حي-المنتزهات-مدينة-جدة-منطقة-مكة-المكرمة-6816262","d":"المتنزهات","s":0,"p":24000,"m":null,"b":4,"a":"جديد","k":"flat","st":"ready","f":0,"g":1,"ph":"https://images.aqar.fm/webp/750x0/props/054396913_1786717415214.jpg","t":"شقه ٤ غرف للايجار السنابل","dt":"2026-11-06","n":1,"pv":"","pn":"","lx":0,"c":[40000,34000,53000,179,2,302,"new"]}];
+const DISTS = ["المتنزهات"], SRC = /*SRC*/null;  // SRC: data file loaded after the page opens (the all-Jeddah page)
+/*DROPDOWN*/
 const $ = id => document.getElementById(id);
 $("explanation").textContent = $("method").content.textContent;
-let dist = DISTS[0], limit = 60;
+const MANY = DISTS.length > 3;
+let dist = MANY ? "" : DISTS[0], limit = 60;
+if (MANY) {
+  $("dist").hidden = true; $("many").hidden = false;
+  $("dsel").innerHTML += DISTS.map(d => `<option>${d}</option>`).join("");
+  $("dsel").onchange = () => { dist = $("dsel").value; limit = 60; draw(); };
+  $("yf").onchange = () => { limit = 60; draw(); };
+}
 $("dist").innerHTML = DISTS.map(d => `<button data-d="${d}">${d}</button>`).join("");
 $("dist").querySelectorAll("button").forEach(b => b.onclick = () => { dist = b.dataset.d; limit = 60; draw(); });
 
@@ -125,13 +151,14 @@ function cmpHtml(a, sale) {
 }
 function pick() {
   const deal = +$("deal").value, b = $("beds").value;
-  return ADS.filter(a => a.d === dist && a.s === deal &&
+  const yf = MANY && $("yf").value === "7";
+  return ADS.filter(a => (!dist || a.d === dist) && a.s === deal && (!yf || (a.estimate && a.estimate[0] >= 7)) &&
     (!b || (b === "5" ? a.b >= 5 : a.b === +b)));
 }
 function draw() {
   $("dist").querySelectorAll("button").forEach(x => x.className = x.dataset.d === dist ? "on" : "");
   const xs = pick(), sale = $("deal").value === "1", s = $("sort").value;
-  const key = { p: a => a.p || Infinity, "-p": a => a.p ? -a.p : Infinity, pm: a => a.m && a.p ? a.p / a.m : 1e12, "-dt": a => -Date.parse(a.dt || 0) }[s];
+  const key = { p: a => a.p || Infinity, "-p": a => a.p ? -a.p : Infinity, pm: a => a.m && a.p ? a.p / a.m : 1e12, "-dt": a => -Date.parse(a.dt || 0), "-y": a => a.estimate ? -a.estimate[0] : Infinity }[s];
   xs.sort((x, y) => key(x) - key(y));
   const ps = xs.map(a => a.p).filter(p => p > 0);
   $("count").textContent = `عدد النتائج: ${xs.length}`;
@@ -142,10 +169,11 @@ function draw() {
 }
 $("more").onclick = () => { limit += 60; draw(); };
 ["deal", "beds", "sort"].forEach(id => $(id).onchange = () => { limit = 60; draw(); });
-const want = (location.hash.match(/ad=(\d+)/) || [])[1];
-const hit = want && ADS.find(a => String(a.id) === want || (a.sm || []).map(String).includes(want));
+function start() {
+  const want = (location.hash.match(/ad=(\d+)/) || [])[1];
+  const hit = want && ADS.find(a => String(a.id) === want || (a.sm || []).map(String).includes(want));
 if (hit) {
-  dist = hit.d; $("deal").value = String(hit.s);
+  dist = hit.d; $("deal").value = String(hit.s); if (MANY) $("dsel").value = hit.d;
   const bo = [...$("beds").options].find(o => o.value === (hit.b >= 5 ? "5" : String(hit.b || "")));
   $("beds").value = bo ? bo.value : "";
   $("pin").innerHTML = `<div class="lbl">الإعلان الذي فتحته من عقار</div>` + card(hit);
@@ -154,6 +182,13 @@ if (hit) {
 }
 draw();
 if (hit) $("pin").scrollIntoView();
+  if (typeof dropdown === "function") document.querySelectorAll("header select").forEach(dropdown);
+}
+if (SRC) {
+  $("grid").innerHTML = `<p class="loading">جاري تحميل كل شقق جدة…</p>`;
+  fetch(SRC).then(r => r.json()).then(j => { ADS = j; start(); })
+    .catch(() => $("grid").innerHTML = `<p class="loading">تعذّر تحميل البيانات. أعد تحميل الصفحة.</p>`);
+} else start();
 </script>
 </body>
 </html>
