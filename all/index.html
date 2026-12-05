@@ -19,6 +19,7 @@
   li[hidden],[hidden]{display:none!important}
   .box{background:#fff;border-radius:14px;padding:14px;margin:14px 0;box-shadow:0 1px 3px #0001}
   .box.hl{outline:3px solid #f5c542}
+  .form input,.form select{width:100%}
   .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-top:8px}
   .form label{display:grid;gap:2px;font-size:13px;color:#42526a}
   .res{margin-top:10px;border-radius:10px;padding:10px 12px;background:#f4f7fb;line-height:1.7}
@@ -36,7 +37,7 @@
     <h2>افحص شقة بنفسك</h2>
     <p style="margin:4px 0 0;color:#42526a">لإعلان أحدث من بياناتنا: اكتب بياناته من عقار ونقارن سعره بالشقق المشابهة.</p>
     <div class="form">
-      <label>الحي<select id="cd"></select></label>
+      <label>الحي<input id="cd" list="cdl" type="search" autocomplete="off" placeholder="اكتب أو اختر الحي"><datalist id="cdl"></datalist></label>
       <label>نوع الإعلان<select id="cs"><option value="1">للبيع</option><option value="0">للإيجار</option></select></label>
       <label>غرف النوم<select id="cb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option value="5+">5+</option></select></label>
       <label>عمر العقار<select id="ca"><option value="all">غير مهم</option><option value="new">جديد</option><option value="used">مستعمل</option></select></label>
@@ -59,13 +60,21 @@ const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en");
 q.oninput = () => { let n = 0; for (const li of document.querySelectorAll("li")) { li.hidden = !li.firstChild.textContent.includes(q.value.trim()); if (!li.hidden) n++ } empty.hidden = !!n };
 
 // --- check by hand ---
-$("cd").innerHTML = TDISTS.map(d => `<option>${d}</option>`).join("");
+$("cdl").innerHTML = TDISTS.map(d => `<option value="${d}">`).join("");
+// typed text -> one district: exact name, else the only name that contains it (ignoring "حي" and spaces)
+const norm = s => s.replace(/^\s*حي\s+/, "").trim();
+function pickDist() {
+  const v = norm($("cd").value); if (!v) return null;
+  if (TDISTS.includes(v)) return v;
+  const m = TDISTS.filter(d => d.includes(v)); return m.length === 1 ? m[0] : null;
+}
 function check() {
-  const d = $("cd").value, sale = $("cs").value === "1", b = $("cb").value, age = $("ca").value;
+  const d = pickDist(), sale = $("cs").value === "1", b = $("cb").value, age = $("ca").value;
   $("cm").parentElement.hidden = sale;
   $("cpl").textContent = sale ? "السعر (ريال)" : "الإيجار (ريال)";
   let p = +$("cp").value; if (!sale) p *= +$("cm").value;
   const side = sale ? 0 : 4, tries = [[d, age, "في نفس الحي"], [d, "all", "في نفس الحي"], ["(whole city)", age, "في كل جدة"], ["(whole city)", "all", "في كل جدة"]];
+  if (!d) { const el = $("cr"); el.className = "res"; el.textContent = $("cd").value.trim() ? (TDISTS.some(x => x.includes(norm($("cd").value))) ? "أكثر من حي يطابق ما كتبته، اختر واحدًا من القائمة." : "لا يوجد حي بهذا الاسم في بياناتنا.") : "اكتب اسم الحي أو اختره من القائمة، ثم السعر."; return; }
   let hit = null;
   for (const [dd, aa, where] of tries) { const r = TABLE[`${dd}|${b}|${aa}`]; if (r && r[side + 3] >= 5 && r[side]) { hit = [r, where, aa]; break; } }
   const el = $("cr");
@@ -80,7 +89,8 @@ function check() {
   el.className = "res " + v[1];
   el.innerHTML = `<b>${v[0]} · ${pct === 0 ? "يساوي الوسط" : (pct < 0 ? "أقل" : "أعلى") + " من الوسط بـ " + Math.abs(pct) + "٪"}</b><br>${base}${y}`;
 }
-["cd", "cs", "cb", "ca", "cm"].forEach(id => $(id).onchange = check);
+["cs", "cb", "ca", "cm"].forEach(id => $(id).onchange = check);
+$("cd").oninput = check;
 $("cp").oninput = check;
 check();
 
