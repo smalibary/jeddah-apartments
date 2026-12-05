@@ -21,7 +21,21 @@
   .box.hl{outline:3px solid #f5c542}
   .form input,.form select{width:100%}
   .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-top:8px}
-  .form label{display:grid;gap:2px;font-size:13px;color:#42526a}
+  .form label,.form .fld{display:grid;gap:2px;font-size:13px;color:#42526a}
+  /* dropdowns: look like a select box; open a list with a search box on top (search shown for long lists) */
+  .dd{position:relative}
+  .dd>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;color:#162535;
+    border:1px solid #b9c6d6;font-weight:400;text-align:start}
+  .dd>button::after{content:"";width:8px;height:8px;border:solid #42526a;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);flex:none}
+  .dd>button.empty{color:#7b8a9c}
+  .dd .pane{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #b9c6d6;border-radius:10px;
+    box-shadow:0 8px 24px #0002;padding:6px;min-width:12rem}
+  .dd .pane input{width:100%;margin-bottom:6px}
+  .dd .opts{max-height:16rem;overflow:auto}
+  .dd .opts button{display:block;width:100%;text-align:start;background:none;color:#162535;font-weight:400;border-radius:6px;min-height:40px}
+  .dd .opts button:hover,.dd .opts button.act{background:#eef3f9}
+  .dd .opts button.sel{font-weight:700;color:#214e77}
+  .dd .none{padding:8px;color:#7b8a9c;font-size:14px}
   .res{margin-top:10px;border-radius:10px;padding:10px 12px;background:#f4f7fb;line-height:1.7}
   .res.ok{background:#e6f6ec}.res.bad{background:#fdecec}.res.warn{background:#fff6e0}
   .res b{font-size:16px}
@@ -37,12 +51,12 @@
     <h2>افحص شقة بنفسك</h2>
     <p style="margin:4px 0 0;color:#42526a">لإعلان أحدث من بياناتنا: اكتب بياناته من عقار ونقارن سعره بالشقق المشابهة.</p>
     <div class="form">
-      <label>الحي<input id="cd" list="cdl" type="search" autocomplete="off" placeholder="اكتب أو اختر الحي"><datalist id="cdl"></datalist></label>
-      <label>نوع الإعلان<select id="cs"><option value="1">للبيع</option><option value="0">للإيجار</option></select></label>
-      <label>غرف النوم<select id="cb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option value="5+">5+</option></select></label>
-      <label>عمر العقار<select id="ca"><option value="all">غير مهم</option><option value="new">جديد</option><option value="used">مستعمل</option></select></label>
+      <div class="fld"><span>الحي</span><select id="cd"><option value="">اختر الحي</option></select></div>
+      <div class="fld"><span>نوع الإعلان</span><select id="cs"><option value="1">للبيع</option><option value="0">للإيجار</option></select></div>
+      <div class="fld"><span>غرف النوم</span><select id="cb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option value="5+">5+</option></select></div>
+      <div class="fld"><span>عمر العقار</span><select id="ca"><option value="all">غير مهم</option><option value="new">جديد</option><option value="used">مستعمل</option></select></div>
       <label><span id="cpl">السعر (ريال)</span><input id="cp" type="number" inputmode="numeric" min="0" placeholder="مثلًا 650000"></label>
-      <label><span>الإيجار شهري؟</span><select id="cm"><option value="1">لا، سنوي</option><option value="12">نعم، شهري</option></select></label>
+      <div class="fld"><span>الإيجار شهري؟</span><select id="cm"><option value="1">لا، سنوي</option><option value="12">نعم، شهري</option></select></div>
     </div>
     <div class="res" id="cr">اختر الحي واكتب السعر.</div>
   </section>
@@ -60,21 +74,51 @@ const fmt = v => v == null ? "–" : Math.round(v).toLocaleString("en");
 q.oninput = () => { let n = 0; for (const li of document.querySelectorAll("li")) { li.hidden = !li.firstChild.textContent.includes(q.value.trim()); if (!li.hidden) n++ } empty.hidden = !!n };
 
 // --- check by hand ---
-$("cdl").innerHTML = TDISTS.map(d => `<option value="${d}">`).join("");
-// typed text -> one district: exact name, else the only name that contains it (ignoring "حي" and spaces)
-const norm = s => s.replace(/^\s*حي\s+/, "").trim();
-function pickDist() {
-  const v = norm($("cd").value); if (!v) return null;
-  if (TDISTS.includes(v)) return v;
-  const m = TDISTS.filter(d => d.includes(v)); return m.length === 1 ? m[0] : null;
+$("cd").innerHTML += TDISTS.map(d => `<option>${d}</option>`).join("");
+const norm = s => s.replace(/^\s*حي\s+/, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+// Turn a <select> into a box that opens a list, with a search field at the top when the list is long.
+// The <select> stays (hidden) and keeps the value, so the rest of the page reads it as before.
+function dropdown(sel) {
+  const wrap = document.createElement("div"), btn = document.createElement("button"), pane = document.createElement("div");
+  wrap.className = "dd"; btn.type = "button"; pane.className = "pane"; pane.hidden = true;
+  const long = sel.options.length > 6;
+  pane.innerHTML = (long ? `<input type="search" placeholder="ابحث…" autocomplete="off">` : "") + `<div class="opts" role="listbox"></div>`;
+  const search = pane.querySelector("input"), list = pane.querySelector(".opts");
+  sel.hidden = true; sel.after(wrap); wrap.append(btn, pane);
+  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.text : ""; btn.classList.toggle("empty", !sel.value); };
+  const fill = () => {
+    const f = search ? norm(search.value) : "";
+    const opts = [...sel.options].filter(o => o.value && (!f || norm(o.text).includes(f)));
+    list.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-v="${o.value}" class="${o.value === sel.value ? "sel" : ""}${i ? "" : " act"}">${o.text}</button>`).join("")
+      || `<div class="none">لا يوجد حي بهذا الاسم</div>`;
+  };
+  const close = () => { pane.hidden = true; };
+  const choose = v => { sel.value = v; show(); close(); sel.dispatchEvent(new Event("change")); btn.focus(); };
+  btn.onclick = () => {
+    document.querySelectorAll(".dd .pane").forEach(p => p !== pane && (p.hidden = true));
+    if (!pane.hidden) return close();
+    pane.hidden = false; if (search) search.value = ""; fill();
+    if (search) search.focus(); else list.querySelector(".sel")?.scrollIntoView({block: "nearest"});
+    list.querySelector(".sel")?.scrollIntoView({block: "nearest"});
+  };
+  list.onclick = e => { const b = e.target.closest("button"); if (b) choose(b.dataset.v); };
+  if (search) {
+    search.oninput = fill;
+    search.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const b = list.querySelector("button"); if (b) choose(b.dataset.v); } };
+  }
+  pane.onkeydown = e => { if (e.key === "Escape") { close(); btn.focus(); } };
+  document.addEventListener("click", e => { if (!wrap.contains(e.target)) close(); });
+  sel.addEventListener("change", show); show();
+  return wrap;
 }
+document.querySelectorAll(".form select").forEach(dropdown);
 function check() {
-  const d = pickDist(), sale = $("cs").value === "1", b = $("cb").value, age = $("ca").value;
+  const d = $("cd").value, sale = $("cs").value === "1", b = $("cb").value, age = $("ca").value;
   $("cm").parentElement.hidden = sale;
   $("cpl").textContent = sale ? "السعر (ريال)" : "الإيجار (ريال)";
   let p = +$("cp").value; if (!sale) p *= +$("cm").value;
   const side = sale ? 0 : 4, tries = [[d, age, "في نفس الحي"], [d, "all", "في نفس الحي"], ["(whole city)", age, "في كل جدة"], ["(whole city)", "all", "في كل جدة"]];
-  if (!d) { const el = $("cr"); el.className = "res"; el.textContent = $("cd").value.trim() ? (TDISTS.some(x => x.includes(norm($("cd").value))) ? "أكثر من حي يطابق ما كتبته، اختر واحدًا من القائمة." : "لا يوجد حي بهذا الاسم في بياناتنا.") : "اكتب اسم الحي أو اختره من القائمة، ثم السعر."; return; }
+  if (!d) { const el = $("cr"); el.className = "res"; el.textContent = "اختر الحي واكتب السعر."; return; }
   let hit = null;
   for (const [dd, aa, where] of tries) { const r = TABLE[`${dd}|${b}|${aa}`]; if (r && r[side + 3] >= 5 && r[side]) { hit = [r, where, aa]; break; } }
   const el = $("cr");
@@ -89,8 +133,7 @@ function check() {
   el.className = "res " + v[1];
   el.innerHTML = `<b>${v[0]} · ${pct === 0 ? "يساوي الوسط" : (pct < 0 ? "أقل" : "أعلى") + " من الوسط بـ " + Math.abs(pct) + "٪"}</b><br>${base}${y}`;
 }
-["cs", "cb", "ca", "cm"].forEach(id => $(id).onchange = check);
-$("cd").oninput = check;
+["cd", "cs", "cb", "ca", "cm"].forEach(id => $(id).onchange = check);
 $("cp").oninput = check;
 check();
 
