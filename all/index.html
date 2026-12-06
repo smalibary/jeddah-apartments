@@ -51,7 +51,7 @@
     <h2>افحص شقة بنفسك</h2>
     <p style="margin:4px 0 0;color:#42526a">لإعلان أحدث من بياناتنا: اكتب بياناته من عقار ونقارن سعره بالشقق المشابهة.</p>
     <div class="form">
-      <div class="fld"><span>الحي</span><select id="cd"><option value="">اختر الحي</option></select></div>
+      <div class="fld"><span>الحي</span><select id="cd"><option value="" disabled selected>اختر الحي</option></select></div>
       <div class="fld"><span>نوع الإعلان</span><select id="cs"><option value="1">للبيع</option><option value="0">للإيجار</option></select></div>
       <div class="fld"><span>غرف النوم</span><select id="cb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option value="5+">5+</option></select></div>
       <div class="fld"><span>عمر العقار</span><select id="ca"><option value="all">غير مهم</option><option value="new">جديد</option><option value="used">مستعمل</option></select></div>
@@ -82,14 +82,14 @@ const norm = s => s.replace(/^\s*حي\s+/, "").replace(/[أإآ]/g, "ا").replac
 function dropdown(sel) {
   const wrap = document.createElement("div"), btn = document.createElement("button"), pane = document.createElement("div");
   wrap.className = "dd"; btn.type = "button"; pane.className = "pane"; pane.hidden = true;
-  const long = sel.options.length > 6;
+  const long = sel.options.length > 12;
   pane.innerHTML = (long ? `<input type="search" placeholder="ابحث…" autocomplete="off">` : "") + `<div class="opts" role="listbox"></div>`;
   const search = pane.querySelector("input"), list = pane.querySelector(".opts");
   sel.hidden = true; sel.after(wrap); wrap.append(btn, pane);
-  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.text : ""; btn.classList.toggle("empty", !sel.value); };
+  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.text : ""; btn.classList.toggle("empty", !!(o && o.disabled)); };
   const fill = () => {
     const f = search ? norm(search.value) : "";
-    const opts = [...sel.options].filter(o => o.value && (!f || norm(o.text).includes(f)));
+    const opts = [...sel.options].filter(o => !o.disabled && (!f || norm(o.text).includes(f)));
     list.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-v="${o.value}" class="${o.value === sel.value ? "sel" : ""}${i ? "" : " act"}">${o.text}</button>`).join("")
       || `<div class="none">لا توجد نتيجة بهذا الاسم</div>`;
   };

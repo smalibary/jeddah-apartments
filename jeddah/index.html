@@ -76,11 +76,11 @@
 <body><nav aria-label="صفحات الموقع" dir="rtl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;font:600 14px system-ui;background:#f4f7fb"><a style="color:#214e77" href=".././">أفضل ٣ أحياء</a><a style="color:#214e77" href="../jeddah/">كل شقق جدة</a><a style="color:#214e77" href="../yield/">عائد كل جدة</a><a style="color:#214e77" href="../all/">حسب الحي</a><a style="color:#214e77" href="../table/">جدول الأحياء</a><form action="../all/" method="get" style="display:flex;gap:6px;flex:1 1 18rem;max-width:30rem;margin:0"><input name="ad" required placeholder="الصق رابط إعلان من عقار" aria-label="رابط إعلان من عقار" style="flex:1;min-width:0;font:15px system-ui;padding:8px;border:1px solid #b9c6d6;border-radius:8px"><button style="font:600 14px system-ui;padding:8px 12px;border-radius:8px;border:0;background:#214e77;color:#fff;min-height:auto">افحص</button></form></nav>
 <header>
   <h1>كل شقق جدة</h1>
-  <template id="method">كل إعلانات الشقق في جدة (21,632 إعلان بعد دمج التكرار) في 101 حيًا. اختر حيًا أو اترك كل الأحياء، ويمكنك عرض الشقق بعائد 7٪ فأكثر فقط. العائد يظهر للشقق العادية الجاهزة التي لها 5 إعلانات مقارنة على الأقل. طريقة الحساب: الإيجار ÷ (سعر الشراء مع ضريبة 5٪)، قبل الصيانة والرسوم وفترات الشغور. المقارنة مع شقق في نفس الحي بعدد غرف مماثل ومن نفس الفئة (جديدة أو مستعملة).</template>
+  <template id="method">كل إعلانات الشقق في جدة (21,632 إعلان بعد دمج التكرار) في 101 حيًا. اختر حيًا أو اترك كل الأحياء، ويمكنك تصفية الشقق حسب العائد التقديري. العائد يظهر للشقق العادية الجاهزة التي لها 5 إعلانات مقارنة على الأقل. طريقة الحساب: الإيجار ÷ (سعر الشراء مع ضريبة 5٪)، قبل الصيانة والرسوم وفترات الشغور. المقارنة مع شقق في نفس الحي بعدد غرف مماثل ومن نفس الفئة (جديدة أو مستعملة).</template>
   <div class="bar chips" id="dist"></div>
   <div class="bar picks" id="many" hidden>
     <label>الحي<select id="dsel"><option value="">كل الأحياء</option></select></label>
-    <label>العائد<select id="yf"><option value="">كل الشقق</option><option value="7">عائد 7٪ فأكثر فقط</option></select></label>
+    <label>العائد<select id="yf"><option value="">كل الشقق</option><option value="any">لها عائد محسوب</option><option value="5">5٪ فأكثر</option><option value="6">6٪ فأكثر</option><option value="7">7٪ فأكثر</option><option value="8">8٪ فأكثر</option><option value="9">9٪ فأكثر</option><option value="10">10٪ فأكثر</option><option value="lo5">أقل من 5٪</option><option value="odd">فوق 12٪ (راجعها بحذر)</option></select></label>
   </div>
   <details><summary id="filterLabel">تصفية وترتيب</summary><div class="bar filters">
     <label>نوع الإعلان<select id="deal"><option value="1">للبيع</option><option value="0">للإيجار</option></select></label>
@@ -105,14 +105,14 @@ const norm = s => s.replace(/^\s*حي\s+/, "").replace(/[أإآ]/g, "ا").replac
 function dropdown(sel) {
   const wrap = document.createElement("div"), btn = document.createElement("button"), pane = document.createElement("div");
   wrap.className = "dd"; btn.type = "button"; pane.className = "pane"; pane.hidden = true;
-  const long = sel.options.length > 6;
+  const long = sel.options.length > 12;
   pane.innerHTML = (long ? `<input type="search" placeholder="ابحث…" autocomplete="off">` : "") + `<div class="opts" role="listbox"></div>`;
   const search = pane.querySelector("input"), list = pane.querySelector(".opts");
   sel.hidden = true; sel.after(wrap); wrap.append(btn, pane);
-  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.text : ""; btn.classList.toggle("empty", !sel.value); };
+  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.text : ""; btn.classList.toggle("empty", !!(o && o.disabled)); };
   const fill = () => {
     const f = search ? norm(search.value) : "";
-    const opts = [...sel.options].filter(o => o.value && (!f || norm(o.text).includes(f)));
+    const opts = [...sel.options].filter(o => !o.disabled && (!f || norm(o.text).includes(f)));
     list.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-v="${o.value}" class="${o.value === sel.value ? "sel" : ""}${i ? "" : " act"}">${o.text}</button>`).join("")
       || `<div class="none">لا توجد نتيجة بهذا الاسم</div>`;
   };
@@ -188,8 +188,9 @@ function cmpHtml(a, sale) {
 }
 function pick() {
   const deal = +$("deal").value, b = $("beds").value;
-  const yf = MANY && $("yf").value === "7";
-  return ADS.filter(a => (!dist || a.d === dist) && a.s === deal && (!yf || (a.estimate && a.estimate[0] >= 7)) &&
+  const yv = MANY ? $("yf").value : "", y = a => a.estimate && a.estimate[0];
+  const yok = a => !yv || (yv === "any" ? y(a) != null : yv === "lo5" ? y(a) != null && y(a) < 5 : yv === "odd" ? y(a) > 12 : y(a) >= +yv);
+  return ADS.filter(a => (!dist || a.d === dist) && a.s === deal && yok(a) &&
     (!b || (b === "5" ? a.b >= 5 : a.b === +b)));
 }
 function draw() {
@@ -201,7 +202,11 @@ function draw() {
   $("count").textContent = `عدد النتائج: ${xs.length}`;
   $("filterLabel").textContent = `تصفية وترتيب · ${sale ? "للبيع" : "للإيجار"} · ${$("beds").value === "2" ? "غرفتا نوم" : $("beds").value ? $("beds").selectedOptions[0].text + " غرف نوم" : "كل الغرف"}`;
   $("stats").innerHTML = xs.length ? `<div class="stat">المتوسط الحسابي <b>${fmt(ps.length ? ps.reduce((sum,v)=>sum+v,0)/ps.length : null)}</b></div><div class="stat">الربع الأدنى <b>${fmt(q(ps, .25))}</b></div><div class="stat">الوسيط <b>${fmt(med(ps))}</b></div><div class="stat">الربع الأعلى <b>${fmt(q(ps, .75))}</b></div><div class="stat">سعر المتر (الوسط) <b>${fmt(med(xs.filter(a => a.m && a.p).map(a => a.p / a.m)))}</b></div>` : "";
-  $("grid").innerHTML = xs.slice(0, limit).map(card).join("") || `<p>لا توجد إعلانات تطابق هذه الخيارات. جرّب عدد غرف آخر أو حيًا آخر.</p>`;
+  // nothing here: say if the other deal type (sale/rent) has flats, with a button to switch
+  let other = 0;
+  if (!xs.length) { const d0 = $("deal").value; $("deal").value = sale ? "0" : "1"; other = pick().length; $("deal").value = d0; }
+  $("grid").innerHTML = xs.slice(0, limit).map(card).join("") || `<p>لا توجد إعلانات ${sale ? "للبيع" : "للإيجار"} تطابق هذه الخيارات.${other ? ` يوجد <b>${other}</b> ${sale ? "للإيجار" : "للبيع"}. <button type="button" id="swap">اعرض ${sale ? "الإيجار" : "البيع"}</button>` : " جرّب عدد غرف آخر أو حيًا آخر."}</p>`;
+  if (other) $("swap").onclick = () => { $("deal").value = sale ? "0" : "1"; $("deal").dispatchEvent(new Event("change")); };
   $("more").style.display = xs.length > limit ? "" : "none";
 }
 $("more").onclick = () => { limit += 60; draw(); };
